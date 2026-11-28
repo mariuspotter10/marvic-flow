@@ -9,7 +9,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Tableau de bord</h1>
+      <h1 className="text-2xl font-bold">Tableau de bord - VERSION 2</h1>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="bg-white rounded-xl border p-5 shadow-sm">
           <div className="text-sm text-slate-500">Clients actifs</div>
