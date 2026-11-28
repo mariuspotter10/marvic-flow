@@ -8,14 +8,21 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
       cookies: {
-        getAll: () => cookieStore.getAll(),
-        setAll: (all: any[]) => {
+        async get(name: string) {
+          return (await cookieStore).get(name)?.value;
+        },
+        async set(name: string, value: string, options: any) {
           try {
-            all.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
-          } catch {
-            // Server Component : ignoré
+            (await cookieStore).set({ name, value, ...options });
+          } catch (error) {
+            // Ignoré si appelé depuis un Server Component
+          }
+        },
+        async remove(name: string, options: any) {
+          try {
+            (await cookieStore).set({ name, value: "", ...options });
+          } catch (error) {
+            // Ignoré
           }
         },
       },
