@@ -7,6 +7,9 @@ export function createClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     {
+      cookieOptions: {
+        name: "marvic-auth-v2",
+      },
       cookies: {
         async get(name: string) {
           return (await cookieStore).get(name)?.value;
@@ -14,16 +17,12 @@ export function createClient() {
         async set(name: string, value: string, options: any) {
           try {
             (await cookieStore).set({ name, value, ...options });
-          } catch (error) {
-            // Ignoré si appelé depuis un Server Component
-          }
+          } catch (error) {}
         },
         async remove(name: string, options: any) {
           try {
             (await cookieStore).set({ name, value: "", ...options });
-          } catch (error) {
-            // Ignoré
-          }
+          } catch (error) {}
         },
       },
     }
