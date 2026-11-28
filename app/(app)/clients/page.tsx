@@ -6,27 +6,38 @@ export default function ClientsPage() {
   const [clients, setClients] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [agencyId, setAgencyId] = useState<string | null>(null);
 
   const supabase = createClient();
 
+  useEffect(() => {
+    async function getUser() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        setUserId(user.id);
+        setAgencyId((user.app_metadata as any)?.agency_id);
+      }
+      loadClients();
+    }
+    getUser();
+  }, []);
+
   async function loadClients() {
     setLoading(true);
-    const { data, error } = await supabase.from("clients").select("*");
+    const { data, error } = await supabase.from("clients").select("*").order("created_at", { ascending: false });
     if (!error && data) setClients(data);
     setLoading(false);
   }
-
-  useEffect(() => {
-    loadClients();
-  }, []);
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault();
     if (!name) return;
 
-    // On récupère l'agence_id de l'utilisateur connecté
-    const { data: { user } } = await supabase.auth.getUser();
-    const agencyId = (user?.app_metadata as any)?.agency_id;
+    if (!agencyId) {
+      alert("Erreur : Impossible de trouver votre agence. Veuillez vous reconnecter.");
+      return;
+    }
 
     const { error } = await supabase.from("clients").insert({
       company_name: name,
@@ -37,15 +48,16 @@ export default function ClientsPage() {
       alert("Erreur : " + error.message);
     } else {
       setName("");
-      loadClients(); // On recharge la liste
+      loadClients();
     }
   }
+
+  if (loading) return <p className="p-6">Chargement...</p>;
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Clients</h1>
 
-      {/* Formulaire d'ajout */}
       <form onSubmit={handleAdd} className="flex gap-2">
         <input
           value={name}
@@ -58,10 +70,7 @@ export default function ClientsPage() {
         </button>
       </form>
 
-      {/* Liste des clients */}
-      {loading ? (
-        <p>Chargement...</p>
-      ) : clients.length === 0 ? (
+      {clients.length === 0 ? (
         <p className="text-slate-500">Aucun client trouvé.</p>
       ) : (
         <div className="bg-white border rounded-xl overflow-hidden">
