@@ -9,7 +9,7 @@ export function createClient() {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (all) => {
+        setAll: (all: any[]) => {
           try {
             all.forEach(({ name, value, options }) =>
               cookieStore.set(name, value, options)
